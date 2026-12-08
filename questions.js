@@ -79,7 +79,7 @@ module.exports = [
     image: "/images/q08_san.jpg",
     prompt: "이 인물은 누구일까요?",
     hint: "그룹 에이티즈(ATEEZ)의 메인댄서를 맡고 있는 멤버입니다.",
-    choices: ["윤호", "산", "종호", "우영"],
+    choices: ["정윤호", "최산", "최종호", "정우영"],
     answerIndex: 1,
     timeLimitSec: 20,
   },
