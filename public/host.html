@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>진행자 화면 | MLV소음시험팀 송년회 인물퀴즈</title>
+<style>
+  :root {
+    --navy-top: #0a1221;
+    --navy-bottom: #16284a;
+    --gold: #dfbe7e;
+    --gold-light: #f0d7a0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: linear-gradient(180deg, var(--navy-top), var(--navy-bottom));
+    color: #eef0f5;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .bokeh-layer {
+    position: fixed; inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bokeh {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(240,215,160,0.45), rgba(223,190,126,0.04) 70%);
+    filter: blur(1px);
+    animation: bokeh-float 14s ease-in-out infinite;
+  }
+  @keyframes bokeh-float {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+    50% { transform: translateY(-16px) scale(1.06); opacity: 0.7; }
+  }
+  .sparkle {
+    position: absolute;
+    color: var(--gold-light);
+    font-size: 13px;
+    opacity: 0.7;
+    animation: sparkle-twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes sparkle-twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.8); }
+    50% { opacity: 0.9; transform: scale(1.15); }
+  }
+
+  .layout {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: 100vh;
+  }
+  .sidebar {
+    border-right: 1px solid #243357;
+    padding: 24px;
+  }
+  .main {
+    padding: 32px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .gold { color: var(--gold); }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 24px 0 10px; color: var(--gold); }
+
+  #qrImg { width: 220px; height: 220px; border-radius: 10px; background: #fff; padding: 8px; }
+  .url-box {
+    font-size: 12px; word-break: break-all;
+    background: #101c33; border: 1px solid #3a4a6b;
+    border-radius: 8px; padding: 10px; margin-top: 8px;
+  }
+
+  .player-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 10px; font-size: 13px;
+    border-bottom: 1px solid #243357;
+  }
+  .player-row .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot.on { background: #2ecc71; }
+  .dot.off { background: #555; }
+
+  .big-title { font-size: 28px; color: var(--gold); font-weight: bold; margin-bottom: 20px; }
+  .qimg-wrap {
+    width: 420px; border-radius: 16px; overflow: hidden;
+    border: 3px solid #3a4a6b; margin-bottom: 18px; background: #0d1830;
+  }
+  .qimg-wrap img {
+    width: 100%; display: block;
+    filter: brightness(0) contrast(1);
+    transition: filter linear;
+  }
+  .qimg-wrap img.revealed {
+    filter: brightness(1) contrast(1);
+  }
+
+  .choices-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; width: 640px; margin-bottom: 24px;
+  }
+  .choice-card {
+    border: 2px solid #3a4a6b; border-radius: 12px;
+    padding: 18px; font-size: 18px; text-align: center;
+    background: #101c33;
+  }
+  .choice-card.correct-mark { background: #1e5631; border-color: #2e7d32; }
+
+  .controls button {
+    appearance: none; border: none; border-radius: 10px;
+    padding: 14px 26px; font-size: 16px; font-weight: bold;
+    color: #1a1406; background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    cursor: pointer; margin: 0 6px;
+  }
+  .controls button.secondary {
+    background: #101c33; color: #eef0f5; border: 1px solid #3a4a6b;
+  }
+
+  .timer-badge {
+    font-size: 18px; color: var(--gold); font-weight: bold; margin-bottom: 14px;
+  }
+
+  .leaderboard-wrap { width: 640px; }
+  .rank-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 14px; font-size: 16px;
+    border-bottom: 1px solid #243357;
+  }
+  .rank-row .pos { color: var(--gold); font-weight: bold; width: 32px; }
+
+  .phase-label { font-size: 13px; color: #9aa3b8; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="bokeh-layer" id="bokehLayer"></div>
+
+<div class="layout">
+  <div class="sidebar">
+    <h1>MLV소음시험팀 송년회<br>인물퀴즈 <span class="gold">진행자</span></h1>
+    <div class="phase-label" id="phaseLabel">대기 중</div>
+
+    <h2>QR 입장</h2>
+    <select id="netSelect" style="width:100%; margin-bottom:10px; padding:6px; background:#101c33; color:#eef0f5; border:1px solid #3a4a6b; border-radius:6px;"></select>
+    <img id="qrImg" src="" alt="QR" />
+    <div class="url-box" id="urlBox">불러오는 중...</div>
+
+    <h2>참가자 (<span id="playerCount">0</span>명)</h2>
+    <div id="playerList"></div>
+  </div>
+
+  <div class="main">
+    <div id="lobbyView">
+      <div class="big-title">대기 화면</div>
+      <p>참가자들이 QR로 입장하면 좌측 목록에 표시됩니다.</p>
+      <div class="controls">
+        <button onclick="startQuestion(0)">연습문제로 시작</button>
+      </div>
+    </div>
+
+    <div id="questionView" style="display:none;">
+      <div class="timer-badge" id="hostTimer"></div>
+      <div class="qimg-wrap"><img id="hostQImage" src="" /></div>
+      <div class="choices-grid" id="hostChoices"></div>
+      <div class="controls">
+        <button class="secondary" onclick="revealNow()">정답 공개</button>
+      </div>
+    </div>
+
+    <div id="revealView" style="display:none;">
+      <div class="big-title" id="revealTitle"></div>
+      <div class="leaderboard-wrap" id="revealBoard"></div>
+      <div class="controls" style="margin-top:20px;">
+        <button onclick="nextQuestion()">다음 문제 / 종료</button>
+      </div>
+    </div>
+
+    <div id="endView" style="display:none;">
+      <div class="big-title">최종 랭킹</div>
+      <div class="leaderboard-wrap" id="finalBoard"></div>
+      <div class="controls" style="margin-top:20px;">
+        <button class="secondary" onclick="resetQuiz()">퀴즈 초기화</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  (function buildBokehLayer() {
+    const layer = document.getElementById("bokehLayer");
+    if (!layer) return;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement("div");
+      b.className = "bokeh";
+      const size = 40 + Math.random() * 110;
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = Math.random() * vw + "px";
+      b.style.top = Math.random() * vh + "px";
+      b.style.animationDuration = (10 + Math.random() * 8) + "s";
+      b.style.animationDelay = (Math.random() * 6) + "s";
+      layer.appendChild(b);
+    }
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement("div");
+      s.className = "sparkle";
+      s.textContent = "✦";
+      s.style.left = Math.random() * vw + "px";
+      s.style.top = Math.random() * vh + "px";
+      s.style.animationDuration = (2 + Math.random() * 2.5) + "s";
+      s.style.animationDelay = (Math.random() * 3) + "s";
+      layer.appendChild(s);
+    }
+  })();
+
+  const socket = io();
+  let currentQuestion = null;
+  let countdownTimer = null;
+
+  socket.emit("host-join");
+
+  function loadQr(ip) {
+    const qs = ip ? `?ip=${encodeURIComponent(ip)}` : "";
+    fetch(`/qr${qs}`).then(r => r.json()).then(({ url, dataUrl }) => {
+      document.getElementById("qrImg").src = dataUrl;
+      document.getElementById("urlBox").textContent = url;
+    });
+  }
+
+  fetch("/network-info").then(r => r.json()).then(({ candidates }) => {
+    const sel = document.getElementById("netSelect");
+    sel.innerHTML = "";
+    if (candidates.length === 0) {
+      const opt = document.createElement("option");
+      opt.textContent = "네트워크 어댑터를 찾지 못했습니다 (localhost만 사용)";
+      sel.appendChild(opt);
+      loadQr(null);
+      return;
+    }
+    candidates.forEach((c, i) => {
+      const opt = document.createElement("option");
+      opt.value = c.address;
+      opt.textContent = `${c.name} — ${c.address}`;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener("change", () => loadQr(sel.value));
+    loadQr(candidates[0].address);
+  });
+
+  function setView(name) {
+    ["lobbyView", "questionView", "revealView", "endView"].forEach(id => {
+      document.getElementById(id).style.display = (id === name) ? "block" : "none";
+    });
+  }
+
+  function renderPlayers(players) {
+    document.getElementById("playerCount").textContent = players.length;
+    const wrap = document.getElementById("playerList");
+    wrap.innerHTML = "";
+    players
+      .sort((a, b) => b.score - a.score)
+      .forEach(p => {
+        const row = document.createElement("div");
+        row.className = "player-row";
+        row.innerHTML = `<span><span class="dot ${p.answered ? 'on' : 'off'}"></span>${p.nickname}</span><span>${p.score}</span>`;
+        wrap.appendChild(row);
+      });
+  }
+
+  socket.on("state-sync", (s) => {
+    renderPlayers(s.players);
+    document.getElementById("phaseLabel").textContent =
+      s.phase === "lobby" ? "대기 중" :
+      s.phase === "question" ? `문제 진행 중 (${s.currentIndex + 1}/${s.total})` :
+      s.phase === "reveal" ? "정답 공개됨" : "퀴즈 종료";
+  });
+
+  socket.on("players-update", renderPlayers);
+
+  function startQuestion(index) {
+    socket.emit("host-start-question", index);
+  }
+  function revealNow() {
+    socket.emit("host-reveal-now");
+  }
+  function nextQuestion() {
+    socket.emit("host-next");
+  }
+  function resetQuiz() {
+    socket.emit("host-reset");
+  }
+
+  socket.on("question", (q) => {
+    currentQuestion = q;
+    document.getElementById("phaseLabel").textContent = q.practice
+      ? "연습문제 진행 중 (점수 미반영)"
+      : `문제 진행 중 (${q.index + 1}/${q.total})`;
+    const hostImgEl = document.getElementById("hostQImage");
+    hostImgEl.classList.remove("revealed");
+    const revealDurationSec = Math.max(1, q.timeLimitSec * 0.7);
+    hostImgEl.style.transitionDuration = revealDurationSec + "s";
+    hostImgEl.src = q.image;
+    void hostImgEl.offsetWidth;
+    requestAnimationFrame(() => hostImgEl.classList.add("revealed"));
+    const grid = document.getElementById("hostChoices");
+    grid.innerHTML = "";
+    q.choices.forEach((c, i) => {
+      const card = document.createElement("div");
+      card.className = "choice-card";
+      card.id = `host-choice-${i}`;
+      card.textContent = `${i + 1}. ${c}`;
+      grid.appendChild(card);
+    });
+
+    let remaining = q.timeLimitSec;
+    document.getElementById("hostTimer").textContent = `남은 시간: ${remaining}초`;
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      remaining -= 1;
+      document.getElementById("hostTimer").textContent =
+        remaining > 0 ? `남은 시간: ${remaining}초` : "시간 종료";
+      if (remaining <= 0) clearInterval(countdownTimer);
+    }, 1000);
+
+    setView("questionView");
+  });
+
+  socket.on("reveal", ({ index, practice, answerIndex, leaderboard }) => {
+    clearInterval(countdownTimer);
+    document.getElementById("phaseLabel").textContent = "정답 공개됨";
+    const correctCard = document.getElementById(`host-choice-${answerIndex}`);
+    if (correctCard) correctCard.classList.add("correct-mark");
+
+    document.getElementById("revealTitle").textContent = practice
+      ? `연습문제 정답: ${answerIndex + 1}. ${currentQuestion.choices[answerIndex]}`
+      : `${index + 1}번 문제 정답: ${answerIndex + 1}. ${currentQuestion.choices[answerIndex]}`;
+
+    const board = document.getElementById("revealBoard");
+    board.innerHTML = "";
+    leaderboard.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "rank-row";
+      row.innerHTML = `<span class="pos">${i + 1}</span><span>${p.nickname}</span><span>${p.score}점</span>`;
+      board.appendChild(row);
+    });
+    setView("revealView");
+  });
+
+  socket.on("quiz-end", ({ leaderboard }) => {
+    document.getElementById("phaseLabel").textContent = "퀴즈 종료";
+    const board = document.getElementById("finalBoard");
+    board.innerHTML = "";
+    leaderboard.forEach((p, i) => {
+      const row = document.createElement("div");
+      row.className = "rank-row";
+      row.innerHTML = `<span class="pos">${i + 1}</span><span>${p.nickname}</span><span>${p.score}점</span>`;
+      board.appendChild(row);
+    });
+    setView("endView");
+  });
+
+  socket.on("quiz-reset", () => {
+    document.getElementById("phaseLabel").textContent = "대기 중";
+    setView("lobbyView");
+  });
+</script>
+</body>
+</html>
