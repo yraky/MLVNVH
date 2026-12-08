@@ -247,6 +247,25 @@
     box-shadow: 0 0 0 2px rgba(223,190,126,0.35);
   }
 
+  .rank-list.with-prizes .rank-row {
+    grid-template-columns: 30px 1fr auto;
+    row-gap: 4px;
+  }
+  .rank-list.with-prizes .rank-row .score { grid-column: 3; }
+  .prize-badge {
+    grid-column: 1 / -1;
+    z-index: 1;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px;
+    background: #4b2e83; color: #e9d9ff; border: 1px solid #6a3fb5;
+    width: fit-content; margin-top: 2px; margin-left: 44px;
+  }
+  .prize-badge.prize-top {
+    background: linear-gradient(135deg, #4b2e83, #caa24a);
+    color: #fff6df; border-color: var(--gold);
+  }
+
   .practice-badge {
     display: inline-block;
     background: #3a4a6b;
@@ -381,7 +400,7 @@
     const labelEl = document.getElementById("silhouetteLabel");
     imgEl.classList.remove("revealed");
     labelEl.classList.remove("hide");
-    const revealDurationSec = Math.max(1, q.timeLimitSec * 0.7);
+    const revealDurationSec = Math.max(1, q.timeLimitSec * 0.85);
     imgEl.style.transitionDuration = revealDurationSec + "s";
     imgEl.src = q.image;
     // Force reflow so the un-revealed (black) state renders before we transition
@@ -433,9 +452,10 @@
 
   const MEDALS = ["🥇", "🥈", "🥉"];
 
-  function renderLeaderboard(containerId, leaderboard) {
+  function renderLeaderboard(containerId, leaderboard, showPrizes) {
     const listEl = document.getElementById(containerId);
     listEl.innerHTML = "";
+    listEl.classList.toggle("with-prizes", Boolean(showPrizes));
     const maxScore = Math.max(1, ...leaderboard.map(p => p.score));
     leaderboard.forEach((p, i) => {
       const row = document.createElement("div");
@@ -443,11 +463,17 @@
       row.className = "rank-row" + (i < 3 ? ` rank-${i + 1}` : "") + (isMe ? " is-me" : "");
       const pct = Math.round((p.score / maxScore) * 100);
       const posLabel = i < 3 ? MEDALS[i] : String(i + 1);
+      let prizeHtml = "";
+      if (showPrizes) {
+        if (i < 3) prizeHtml = `<span class="prize-badge prize-top">☕ 커피빈 + 🎁</span>`;
+        else if (i < 7) prizeHtml = `<span class="prize-badge">☕ 커피빈</span>`;
+      }
       row.innerHTML =
         `<div class="bar" style="width:${pct}%"></div>` +
         `<span class="pos">${posLabel}</span>` +
         `<span class="name">${p.nickname}${isMe ? " (나)" : ""}</span>` +
-        `<span class="score">${p.score.toLocaleString()}점</span>`;
+        `<span class="score">${p.score.toLocaleString()}점</span>` +
+        prizeHtml;
       listEl.appendChild(row);
     });
   }
@@ -462,7 +488,7 @@
   });
 
   socket.on("quiz-end", ({ leaderboard }) => {
-    renderLeaderboard("finalRankList", leaderboard);
+    renderLeaderboard("finalRankList", leaderboard, true);
     showScreen("screen-end");
   });
 

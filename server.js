@@ -160,6 +160,17 @@ function startQuestion(index) {
   }, q.timeLimitSec * 1000 + 300);
 }
 
+function answerCounts(q) {
+  const counts = new Array(q.choices.length).fill(0);
+  for (const p of state.players.values()) {
+    const entry = p.history.find((h) => h.qIndex === state.currentIndex);
+    if (entry && entry.choiceIndex >= 0 && entry.choiceIndex < counts.length) {
+      counts[entry.choiceIndex] += 1;
+    }
+  }
+  return counts;
+}
+
 function revealCurrent() {
   if (state.phase !== "question") return;
   clearTimeout(state.revealTimer);
@@ -172,7 +183,9 @@ function revealCurrent() {
   io.emit("reveal", {
     index: displayIndex,
     practice: Boolean(q.practice),
+    choices: q.choices,
     answerIndex: q.answerIndex,
+    counts: answerCounts(q),
     leaderboard: leaderboard(10),
   });
   broadcastPlayers();

@@ -167,6 +167,59 @@
   .rank-row.rank-2 { border-color: #c9ccd6; }
   .rank-row.rank-3 { border-color: #cd8c52; }
 
+  .leaderboard-wrap.with-prizes .rank-row {
+    grid-template-columns: 56px 1fr auto auto;
+  }
+  .prize-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 999px;
+    background: #4b2e83; color: #e9d9ff; border: 1px solid #6a3fb5;
+    white-space: nowrap; z-index: 1;
+  }
+  .prize-badge.prize-top {
+    background: linear-gradient(135deg, #4b2e83, #caa24a);
+    color: #fff6df; border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(223,190,126,0.35);
+  }
+
+  .dist-wrap {
+    width: 680px;
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dist-heading { font-size: 14px; color: #9aa3b8; margin-bottom: 4px; }
+  .dist-row {
+    display: grid;
+    grid-template-columns: 240px 1fr 54px;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .dist-label { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dist-bar-track {
+    display: block;
+    background: #101c33; border: 1px solid #3a4a6b; border-radius: 8px;
+    height: 24px; overflow: hidden;
+  }
+  .dist-bar-fill {
+    display: block;
+    height: 100%; background: linear-gradient(90deg, #8aa0cc, #c3d0ea);
+    border-radius: 8px 0 0 8px;
+    transition: width 0.6s ease;
+  }
+  .dist-row.dist-correct .dist-bar-fill {
+    background: linear-gradient(90deg, #2e7d32, #43a047);
+  }
+  .dist-row.dist-correct .dist-label { color: #7ee89a; font-weight: 700; }
+  .dist-check {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: #2e7d32; color: #eafff0; font-weight: 800;
+    font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    margin-left: 8px;
+  }
+  .dist-count { text-align: right; font-size: 13px; color: #c9ccd6; }
+
   .phase-label { font-size: 13px; color: #9aa3b8; margin-bottom: 6px; }
 </style>
 </head>
@@ -208,6 +261,10 @@
 
     <div id="revealView" style="display:none;">
       <div class="big-title" id="revealTitle"></div>
+      <div class="dist-wrap" id="distWrap">
+        <div class="dist-heading">참가자들이 고른 답</div>
+        <div id="distChart"></div>
+      </div>
       <div class="leaderboard-wrap" id="revealBoard"></div>
       <div class="controls" style="margin-top:20px;">
         <button onclick="nextQuestion()">다음 문제 / 종료</button>
@@ -216,7 +273,7 @@
 
     <div id="endView" style="display:none;">
       <div class="big-title">최종 랭킹</div>
-      <div class="leaderboard-wrap" id="finalBoard"></div>
+      <div class="leaderboard-wrap with-prizes" id="finalBoard"></div>
       <div class="controls" style="margin-top:20px;">
         <button class="secondary" onclick="resetQuiz()">퀴즈 초기화</button>
       </div>
@@ -296,7 +353,7 @@
 
   const MEDALS = ["🥇", "🥈", "🥉"];
 
-  function renderLeaderboard(containerId, leaderboard) {
+  function renderLeaderboard(containerId, leaderboard, showPrizes) {
     const board = document.getElementById(containerId);
     board.innerHTML = "";
     const maxScore = Math.max(1, ...leaderboard.map(p => p.score));
@@ -305,12 +362,35 @@
       row.className = "rank-row" + (i < 3 ? ` rank-${i + 1}` : "");
       const pct = Math.round((p.score / maxScore) * 100);
       const posLabel = i < 3 ? MEDALS[i] : String(i + 1);
+      let prizeHtml = "";
+      if (showPrizes) {
+        if (i < 3) prizeHtml = `<span class="prize-badge prize-top">☕ 커피빈 + 🎁</span>`;
+        else if (i < 7) prizeHtml = `<span class="prize-badge">☕ 커피빈</span>`;
+      }
       row.innerHTML =
         `<div class="bar" style="width:${pct}%"></div>` +
         `<span class="pos">${posLabel}</span>` +
         `<span class="name">${p.nickname}</span>` +
-        `<span class="score">${p.score.toLocaleString()}점</span>`;
+        `<span class="score">${p.score.toLocaleString()}점</span>` +
+        prizeHtml;
       board.appendChild(row);
+    });
+  }
+
+  function renderDistChart(choices, counts, answerIndex) {
+    const wrap = document.getElementById("distChart");
+    wrap.innerHTML = "";
+    const maxCount = Math.max(1, ...counts);
+    choices.forEach((choice, i) => {
+      const row = document.createElement("div");
+      const isCorrect = i === answerIndex;
+      row.className = "dist-row" + (isCorrect ? " dist-correct" : "");
+      const pct = Math.round((counts[i] / maxCount) * 100);
+      row.innerHTML =
+        `<span class="dist-label">${i + 1}. ${choice}${isCorrect ? '<span class="dist-check">✔ 정답</span>' : ""}</span>` +
+        `<span class="dist-bar-track"><span class="dist-bar-fill" style="width:${pct}%"></span></span>` +
+        `<span class="dist-count">${counts[i]}명</span>`;
+      wrap.appendChild(row);
     });
   }
 
@@ -358,7 +438,7 @@
       : `문제 진행 중 (${q.index + 1}/${q.total})`;
     const hostImgEl = document.getElementById("hostQImage");
     hostImgEl.classList.remove("revealed");
-    const revealDurationSec = Math.max(1, q.timeLimitSec * 0.7);
+    const revealDurationSec = Math.max(1, q.timeLimitSec * 0.85);
     hostImgEl.style.transitionDuration = revealDurationSec + "s";
     hostImgEl.src = q.image;
     void hostImgEl.offsetWidth;
@@ -386,7 +466,7 @@
     setView("questionView");
   });
 
-  socket.on("reveal", ({ index, practice, answerIndex, leaderboard }) => {
+  socket.on("reveal", ({ index, practice, choices, answerIndex, counts, leaderboard }) => {
     clearInterval(countdownTimer);
     document.getElementById("phaseLabel").textContent = "정답 공개됨";
     const correctCard = document.getElementById(`host-choice-${answerIndex}`);
@@ -396,13 +476,14 @@
       ? `연습문제 정답: ${answerIndex + 1}. ${currentQuestion.choices[answerIndex]}`
       : `${index + 1}번 문제 정답: ${answerIndex + 1}. ${currentQuestion.choices[answerIndex]}`;
 
-    renderLeaderboard("revealBoard", leaderboard);
+    renderDistChart(choices || currentQuestion.choices, counts || [], answerIndex);
+    renderLeaderboard("revealBoard", leaderboard, false);
     setView("revealView");
   });
 
   socket.on("quiz-end", ({ leaderboard }) => {
     document.getElementById("phaseLabel").textContent = "퀴즈 종료";
-    renderLeaderboard("finalBoard", leaderboard);
+    renderLeaderboard("finalBoard", leaderboard, true);
     setView("endView");
   });
 
