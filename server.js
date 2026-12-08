@@ -54,10 +54,21 @@ function getDefaultLanIp() {
   return candidates.length > 0 ? candidates[0].address : "localhost";
 }
 
+const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/+$/, "");
+
 app.get("/network-info", (req, res) => {
+  if (PUBLIC_URL) {
+    res.json({
+      port: PORT,
+      public: true,
+      candidates: [{ name: "Internet (public URL)", address: PUBLIC_URL, url: `${PUBLIC_URL}/play` }],
+    });
+    return;
+  }
   const candidates = listIPv4Candidates();
   res.json({
     port: PORT,
+    public: false,
     candidates: candidates.map((c) => ({
       name: c.name,
       address: c.address,
@@ -68,8 +79,13 @@ app.get("/network-info", (req, res) => {
 
 app.get("/qr", async (req, res) => {
   try {
-    const ip = (req.query.ip || getDefaultLanIp()).toString();
-    const url = `http://${ip}:${PORT}/play`;
+    let url;
+    if (PUBLIC_URL) {
+      url = `${PUBLIC_URL}/play`;
+    } else {
+      const ip = (req.query.ip || getDefaultLanIp()).toString();
+      url = `http://${ip}:${PORT}/play`;
+    }
     const dataUrl = await QRCode.toDataURL(url, { width: 480, margin: 2 });
     res.json({ url, dataUrl });
   } catch (err) {
