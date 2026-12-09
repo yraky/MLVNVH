@@ -67,7 +67,7 @@
   /* --- warm garland of string lights across the top (caroling mood, not disco) --- */
   .light-garland {
     position: fixed; top: 0; left: 0; right: 0;
-    height: 30px;
+    height: 46px;
     z-index: 2;
     display: flex;
     align-items: flex-start;
@@ -77,19 +77,19 @@
   .light-garland::before {
     content: "";
     position: absolute;
-    left: 0; right: 0; top: 11px;
+    left: 0; right: 0; top: 16px;
     height: 1px;
     background: repeating-linear-gradient(
       90deg,
-      rgba(120,90,50,0.6) 0, rgba(120,90,50,0.6) 14px,
-      rgba(120,90,50,0.15) 14px, rgba(120,90,50,0.15) 28px
+      rgba(120,90,50,0.6) 0, rgba(120,90,50,0.6) 20px,
+      rgba(120,90,50,0.15) 20px, rgba(120,90,50,0.15) 40px
     );
   }
   .light-bulb {
-    width: 7px; height: 7px;
+    width: 13px; height: 13px;
     border-radius: 50%;
-    margin: 11px 11px 0;
-    box-shadow: 0 0 8px 2px currentColor;
+    margin: 15px 16px 0;
+    box-shadow: 0 0 14px 4px currentColor;
     animation: bulb-glow 3.2s ease-in-out infinite;
   }
   @keyframes bulb-glow {
@@ -444,7 +444,7 @@
     if (!garland) return;
     const colors = ["#f0d7a0", "#dfbe7e", "#fff3d6", "#e8c468"];
     const vw = window.innerWidth;
-    const count = Math.ceil(vw / 28);
+    const count = Math.ceil(vw / 40);
     for (let i = 0; i < count; i++) {
       const b = document.createElement("div");
       b.className = "light-bulb";
@@ -509,7 +509,7 @@
     hintBox.classList.remove("show");
     clearTimeout(hintTimer);
     if (q.hint) {
-      hintTimer = setTimeout(() => hintBox.classList.add("show"), revealDurationSec * 1000);
+      hintTimer = setTimeout(() => hintBox.classList.add("show"), 7000);
     }
 
     let remaining = q.timeLimitSec;
