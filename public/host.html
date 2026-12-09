@@ -364,8 +364,9 @@
       const posLabel = i < 3 ? MEDALS[i] : String(i + 1);
       let prizeHtml = "";
       if (showPrizes) {
-        if (i < 3) prizeHtml = `<span class="prize-badge prize-top">☕ 커피빈 + 🎁</span>`;
-        else if (i < 7) prizeHtml = `<span class="prize-badge">☕ 커피빈</span>`;
+        if (i === 0) prizeHtml = `<span class="prize-badge prize-top">☕ 커피빈 쿠폰 x3</span>`;
+        else if (i === 1) prizeHtml = `<span class="prize-badge prize-top">☕ 커피빈 쿠폰 x2</span>`;
+        else if (i < 7) prizeHtml = `<span class="prize-badge">☕ 커피빈 쿠폰</span>`;
       }
       row.innerHTML =
         `<div class="bar" style="width:${pct}%"></div>` +
