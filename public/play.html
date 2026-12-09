@@ -121,7 +121,7 @@
     min-height: 100vh;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    padding: 24px;
+    padding: 24px 8px;
     text-align: center;
   }
   .hidden { display: none !important; }
@@ -218,9 +218,9 @@
     font-weight: bold;
   }
   .choices {
-    width: 100%; max-width: 360px;
+    width: 100%; max-width: 420px;
     display: grid; grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .choice-btn {
     background: rgba(20,15,10,0.6);
@@ -241,14 +241,15 @@
   .choice-btn.wrong { background: #7a1f1f; border-color: #7a1f1f; color: #fff; }
 
   .hint-box {
-    width: 100%; max-width: 360px;
+    width: 100%; max-width: 420px;
     margin-top: 14px;
-    padding: 10px 16px;
+    padding: 9px 10px;
     border-radius: 12px;
     background: rgba(223,190,126,0.1);
     border: 1px dashed var(--gold);
     color: var(--gold-light);
-    font-size: 14px;
+    font-size: 12.5px;
+    line-height: 1.4;
     text-align: center;
     opacity: 0;
     transition: opacity 0.8s ease;
