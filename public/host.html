@@ -48,6 +48,57 @@
     0%, 100% { opacity: 0.15; transform: scale(0.8); }
     50% { opacity: 0.9; transform: scale(1.15); }
   }
+  .snow {
+    position: absolute;
+    top: -10px;
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    animation: snow-fall linear infinite;
+  }
+  @keyframes snow-fall {
+    0% { transform: translateY(0) translateX(0); opacity: 0.9; }
+    100% { transform: translateY(110vh) translateX(20px); opacity: 0.2; }
+  }
+
+  /* --- garland of christmas lights across the top --- */
+  .light-garland {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 26px;
+    z-index: 2;
+    display: flex;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,0.25), transparent);
+  }
+  .light-bulb {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin: 10px 14px 0;
+    box-shadow: 0 0 8px 2px currentColor;
+    animation: bulb-glow 1.6s ease-in-out infinite;
+  }
+  @keyframes bulb-glow {
+    0%, 100% { opacity: 0.4; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* --- corner christmas trees --- */
+  .xmas-tree {
+    position: fixed;
+    bottom: -6px;
+    font-size: 110px;
+    line-height: 1;
+    z-index: 0;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 14px rgba(46,125,50,0.35));
+    animation: tree-sway 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .xmas-tree.left { left: -10px; transform-origin: bottom center; }
+  .xmas-tree.right { right: -10px; transform-origin: bottom center; animation-delay: 1.2s; }
+  @keyframes tree-sway {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
 
   .layout {
     position: relative;
@@ -242,6 +293,9 @@
 <body>
 
 <div class="bokeh-layer" id="bokehLayer"></div>
+<div class="light-garland" id="lightGarland"></div>
+<div class="xmas-tree left">🎄</div>
+<div class="xmas-tree right">🎄</div>
 
 <div class="layout">
   <div class="sidebar">
@@ -327,6 +381,34 @@
       s.style.animationDuration = (2 + Math.random() * 2.5) + "s";
       s.style.animationDelay = (Math.random() * 3) + "s";
       layer.appendChild(s);
+    }
+    const flakes = ["❄", "❅", "❆"];
+    for (let i = 0; i < 18; i++) {
+      const f = document.createElement("div");
+      f.className = "snow";
+      f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+      f.style.left = Math.random() * vw + "px";
+      f.style.fontSize = (10 + Math.random() * 10) + "px";
+      f.style.animationDuration = (8 + Math.random() * 10) + "s";
+      f.style.animationDelay = (Math.random() * 10) + "s";
+      layer.appendChild(f);
+    }
+  })();
+
+  (function buildLightGarland() {
+    const garland = document.getElementById("lightGarland");
+    if (!garland) return;
+    const colors = ["#e74c3c", "#f1c40f", "#2ecc71", "#3498db", "#e67e22"];
+    const vw = window.innerWidth;
+    const count = Math.ceil(vw / 32);
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement("div");
+      b.className = "light-bulb";
+      const color = colors[i % colors.length];
+      b.style.color = color;
+      b.style.background = color;
+      b.style.animationDelay = (i % 5) * 0.2 + "s";
+      garland.appendChild(b);
     }
   })();
 

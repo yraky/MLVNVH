@@ -64,6 +64,40 @@
     100% { transform: translateY(110vh) translateX(20px); opacity: 0.2; }
   }
 
+  /* --- garland of christmas lights across the top --- */
+  .light-garland {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 20px;
+    z-index: 2;
+    display: flex;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,0.25), transparent);
+  }
+  .light-bulb {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin: 8px 10px 0;
+    box-shadow: 0 0 6px 2px currentColor;
+    animation: bulb-glow 1.6s ease-in-out infinite;
+  }
+  @keyframes bulb-glow {
+    0%, 100% { opacity: 0.4; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* --- corner christmas trees --- */
+  .xmas-tree {
+    position: fixed;
+    bottom: -8px;
+    font-size: 54px;
+    line-height: 1;
+    z-index: 0;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .xmas-tree.left { left: -6px; }
+  .xmas-tree.right { right: -6px; }
+
   .screen {
     position: relative;
     z-index: 1;
@@ -280,6 +314,9 @@
 <body>
 
 <div class="bokeh-layer" id="bokehLayer"></div>
+<div class="light-garland" id="lightGarland"></div>
+<div class="xmas-tree left">🎄</div>
+<div class="xmas-tree right">🎄</div>
 
 <div id="screen-join" class="screen">
   <div class="ornament-row">✦ 🎄 ✦</div>
@@ -370,6 +407,23 @@
       f.style.animationDuration = (8 + Math.random() * 10) + "s";
       f.style.animationDelay = (Math.random() * 10) + "s";
       layer.appendChild(f);
+    }
+  })();
+
+  (function buildLightGarland() {
+    const garland = document.getElementById("lightGarland");
+    if (!garland) return;
+    const colors = ["#e74c3c", "#f1c40f", "#2ecc71", "#3498db", "#e67e22"];
+    const vw = window.innerWidth;
+    const count = Math.ceil(vw / 24);
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement("div");
+      b.className = "light-bulb";
+      const color = colors[i % colors.length];
+      b.style.color = color;
+      b.style.background = color;
+      b.style.animationDelay = (i % 5) * 0.2 + "s";
+      garland.appendChild(b);
     }
   })();
 
