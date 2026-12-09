@@ -172,11 +172,12 @@
 
   .big-title { font-size: 28px; color: var(--gold); font-weight: bold; margin-bottom: 20px; }
   .qimg-wrap {
-    width: 420px; border-radius: 16px; overflow: hidden;
-    border: 3px solid #7a4a3a; margin-bottom: 18px; background: #1a120a;
+    width: 420px; height: 524px; border-radius: 16px; overflow: hidden;
+    border: 3px solid #7a4a3a; margin: 0 auto 18px; background: #1a120a;
   }
   .qimg-wrap img {
-    width: 100%; display: block;
+    width: 100%; height: 100%; display: block;
+    object-fit: cover; object-position: center top;
     filter: brightness(0) contrast(1);
     transition: filter linear;
   }
