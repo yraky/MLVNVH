@@ -75,6 +75,22 @@
     border-radius: 8px; padding: 10px; margin-top: 8px;
   }
 
+  .qr-big-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    margin: 10px 0 28px;
+  }
+  #qrImgBig {
+    width: 420px; height: 420px;
+    border-radius: 18px; background: #fff; padding: 18px;
+    box-shadow: 0 0 36px rgba(223,190,126,0.3);
+  }
+  .url-box-big {
+    font-size: 20px; font-weight: 700; color: var(--gold-light);
+    background: #101c33; border: 1.5px solid var(--gold);
+    border-radius: 10px; padding: 14px 24px; margin-top: 18px;
+    word-break: break-all; text-align: center;
+  }
+
   .player-row {
     display: flex; justify-content: space-between;
     padding: 6px 10px; font-size: 13px;
@@ -243,8 +259,11 @@
 
   <div class="main">
     <div id="lobbyView">
-      <div class="big-title">대기 화면</div>
-      <p>참가자들이 QR로 입장하면 좌측 목록에 표시됩니다.</p>
+      <div class="big-title">QR코드를 스캔해서 입장하세요</div>
+      <div class="qr-big-wrap">
+        <img id="qrImgBig" src="" alt="QR" />
+        <div class="url-box-big" id="urlBoxBig">불러오는 중...</div>
+      </div>
       <div class="controls">
         <button onclick="startQuestion(0)">연습문제로 시작</button>
       </div>
@@ -322,6 +341,10 @@
     fetch(`/qr${qs}`).then(r => r.json()).then(({ url, dataUrl }) => {
       document.getElementById("qrImg").src = dataUrl;
       document.getElementById("urlBox").textContent = url;
+      const bigImg = document.getElementById("qrImgBig");
+      const bigUrl = document.getElementById("urlBoxBig");
+      if (bigImg) bigImg.src = dataUrl;
+      if (bigUrl) bigUrl.textContent = url;
     });
   }
 
