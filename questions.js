@@ -9,7 +9,7 @@ module.exports = [
     hint: "전기차와 로켓으로 유명한 억만장자입니다. (이 문제는 점수에 반영되지 않습니다)",
     choices: ["일론 머스크", "마크 저커버그", "제프 베이조스", "빌 게이츠"],
     answerIndex: 0,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 1,
@@ -18,7 +18,7 @@ module.exports = [
     hint: "교류(AC) 전력 시스템, 공진(Resonance)과 진동 연구로도 유명한 발명가입니다.",
     choices: ["니콜라 테슬라", "갈릴레오 갈릴레이", "토머스 에디슨", "제임스 와트"],
     answerIndex: 0,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 2,
@@ -27,7 +27,7 @@ module.exports = [
     hint: "'7 rings', 'thank u, next' 등으로 유명한 미국의 팝스타입니다.",
     choices: ["테일러 스위프트", "아리아나 그란데", "비욘세", "케이티 페리"],
     answerIndex: 1,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 3,
@@ -36,7 +36,7 @@ module.exports = [
     hint: "이봐, 해봤어?",
     choices: ["이병철", "구인회", "정주영", "박태준"],
     answerIndex: 2,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 4,
@@ -45,7 +45,7 @@ module.exports = [
     hint: "주파수의 단위에 이름이 남아있는 물리학자입니다.",
     choices: ["제임스 맥스웰", "하인리히 헤르츠", "마이클 패러데이", "안드레 마리 앙페르"],
     answerIndex: 1,
-    timeLimitSec: 25,
+    timeLimitSec: 15,
   },
   {
     id: 5,
@@ -54,7 +54,7 @@ module.exports = [
     hint: "그룹 aespa의 리더이자 메인댄서인 K-POP 아이돌입니다.",
     choices: ["카리나", "윈터", "닝닝", "지젤"],
     answerIndex: 0,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 6,
@@ -63,7 +63,7 @@ module.exports = [
     hint: "현대자동차의 외국인 CEO입니다.",
     choices: ["카를로스 곤", "호세 무뇨스", "짐 프레스", "루크 돈캐스터"],
     answerIndex: 1,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 7,
@@ -72,7 +72,7 @@ module.exports = [
     hint: "압축 점화 방식의 엔진을 발명해 자신의 이름이 붙은 연료·엔진으로 유명합니다.",
     choices: ["고트리프 다임러", "칼 벤츠", "루돌프 디젤", "니콜라우스 오토"],
     answerIndex: 2,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 8,
@@ -81,7 +81,7 @@ module.exports = [
     hint: "그룹 에이티즈(ATEEZ)의 메인댄서를 맡고 있는 멤버입니다.",
     choices: ["정윤호", "최산", "최종호", "정우영"],
     answerIndex: 1,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 9,
@@ -90,7 +90,7 @@ module.exports = [
     hint: "AI 반도체로 세계적인 영향력을 가진 그래픽카드 회사의 공동창업자이자 CEO입니다.",
     choices: ["팀 쿡", "젠슨 황", "사티아 나델라", "일론 머스크"],
     answerIndex: 1,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 10,
@@ -99,7 +99,7 @@ module.exports = [
     hint: "자동차 대량생산 체계를 도입한 인물입니다.",
     choices: ["칼 벤츠", "헨리 포드", "루돌프 디젤", "고트리프 다임러"],
     answerIndex: 1,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
   {
     id: 11,
@@ -108,6 +108,6 @@ module.exports = [
     hint: "영화 '타이타닉', '인셉션' 등에 출연한 할리우드 배우입니다.",
     choices: ["브래드 피트", "맷 데이먼", "레오나르도 디카프리오", "톰 크루즈"],
     answerIndex: 2,
-    timeLimitSec: 20,
+    timeLimitSec: 15,
   },
 ];
