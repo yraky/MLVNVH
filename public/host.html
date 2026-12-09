@@ -60,25 +60,37 @@
     100% { transform: translateY(110vh) translateX(20px); opacity: 0.2; }
   }
 
-  /* --- garland of christmas lights across the top --- */
+  /* --- warm garland of string lights across the top (caroling mood, not disco) --- */
   .light-garland {
     position: fixed; top: 0; left: 0; right: 0;
-    height: 26px;
+    height: 40px;
     z-index: 2;
     display: flex;
+    align-items: flex-start;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(0,0,0,0.25), transparent);
+    background: linear-gradient(180deg, rgba(0,0,0,0.22), transparent);
+  }
+  .light-garland::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 14px;
+    height: 1px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(120,90,50,0.6) 0, rgba(120,90,50,0.6) 18px,
+      rgba(120,90,50,0.15) 18px, rgba(120,90,50,0.15) 36px
+    );
   }
   .light-bulb {
-    width: 10px; height: 10px;
+    width: 9px; height: 9px;
     border-radius: 50%;
-    margin: 10px 14px 0;
-    box-shadow: 0 0 8px 2px currentColor;
-    animation: bulb-glow 1.6s ease-in-out infinite;
+    margin: 14px 15px 0;
+    box-shadow: 0 0 10px 3px currentColor;
+    animation: bulb-glow 3.2s ease-in-out infinite;
   }
   @keyframes bulb-glow {
-    0%, 100% { opacity: 0.4; transform: scale(0.85); }
-    50% { opacity: 1; transform: scale(1.1); }
+    0%, 100% { opacity: 0.55; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.15); }
   }
 
   /* --- corner christmas trees --- */
@@ -189,6 +201,21 @@
   .timer-badge {
     font-size: 18px; color: var(--gold); font-weight: bold; margin-bottom: 14px;
   }
+
+  .hint-box {
+    width: 640px;
+    margin: -6px 0 22px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: rgba(223,190,126,0.1);
+    border: 1px dashed var(--gold);
+    color: var(--gold-light);
+    font-size: 16px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .hint-box.show { opacity: 1; }
 
   .leaderboard-wrap {
     width: 680px;
@@ -327,6 +354,7 @@
       <div class="timer-badge" id="hostTimer"></div>
       <div class="qimg-wrap"><img id="hostQImage" src="" /></div>
       <div class="choices-grid" id="hostChoices"></div>
+      <div class="hint-box" id="hostHintBox"></div>
       <div class="controls">
         <button class="secondary" onclick="revealNow()">정답 공개</button>
       </div>
@@ -398,16 +426,17 @@
   (function buildLightGarland() {
     const garland = document.getElementById("lightGarland");
     if (!garland) return;
-    const colors = ["#e74c3c", "#f1c40f", "#2ecc71", "#3498db", "#e67e22"];
+    const colors = ["#f0d7a0", "#dfbe7e", "#fff3d6", "#e8c468"];
     const vw = window.innerWidth;
-    const count = Math.ceil(vw / 32);
+    const count = Math.ceil(vw / 36);
     for (let i = 0; i < count; i++) {
       const b = document.createElement("div");
       b.className = "light-bulb";
       const color = colors[i % colors.length];
       b.style.color = color;
       b.style.background = color;
-      b.style.animationDelay = (i % 5) * 0.2 + "s";
+      b.style.animationDelay = (i % 6) * 0.5 + "s";
+      b.style.animationDuration = (2.6 + Math.random() * 1.4) + "s";
       garland.appendChild(b);
     }
   })();
@@ -415,6 +444,7 @@
   const socket = io();
   let currentQuestion = null;
   let countdownTimer = null;
+  let hintTimer = null;
 
   socket.emit("host-join");
 
@@ -558,6 +588,14 @@
       card.textContent = `${i + 1}. ${c}`;
       grid.appendChild(card);
     });
+
+    const hintBox = document.getElementById("hostHintBox");
+    hintBox.textContent = q.hint ? `💡 ${q.hint}` : "";
+    hintBox.classList.remove("show");
+    clearTimeout(hintTimer);
+    if (q.hint) {
+      hintTimer = setTimeout(() => hintBox.classList.add("show"), revealDurationSec * 1000);
+    }
 
     let remaining = q.timeLimitSec;
     document.getElementById("hostTimer").textContent = `남은 시간: ${remaining}초`;

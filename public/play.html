@@ -64,25 +64,37 @@
     100% { transform: translateY(110vh) translateX(20px); opacity: 0.2; }
   }
 
-  /* --- garland of christmas lights across the top --- */
+  /* --- warm garland of string lights across the top (caroling mood, not disco) --- */
   .light-garland {
     position: fixed; top: 0; left: 0; right: 0;
-    height: 20px;
+    height: 30px;
     z-index: 2;
     display: flex;
+    align-items: flex-start;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(0,0,0,0.25), transparent);
+    background: linear-gradient(180deg, rgba(0,0,0,0.22), transparent);
+  }
+  .light-garland::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 11px;
+    height: 1px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(120,90,50,0.6) 0, rgba(120,90,50,0.6) 14px,
+      rgba(120,90,50,0.15) 14px, rgba(120,90,50,0.15) 28px
+    );
   }
   .light-bulb {
-    width: 8px; height: 8px;
+    width: 7px; height: 7px;
     border-radius: 50%;
-    margin: 8px 10px 0;
-    box-shadow: 0 0 6px 2px currentColor;
-    animation: bulb-glow 1.6s ease-in-out infinite;
+    margin: 11px 11px 0;
+    box-shadow: 0 0 8px 2px currentColor;
+    animation: bulb-glow 3.2s ease-in-out infinite;
   }
   @keyframes bulb-glow {
-    0%, 100% { opacity: 0.4; transform: scale(0.85); }
-    50% { opacity: 1; transform: scale(1.1); }
+    0%, 100% { opacity: 0.55; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.15); }
   }
 
   /* --- corner christmas trees --- */
@@ -223,6 +235,21 @@
   .choice-btn.correct { background: #2e7d32; border-color: #2e7d32; color: #fff; }
   .choice-btn.wrong { background: #7a1f1f; border-color: #7a1f1f; color: #fff; }
 
+  .hint-box {
+    width: 100%; max-width: 360px;
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: rgba(223,190,126,0.1);
+    border: 1px dashed var(--gold);
+    color: var(--gold-light);
+    font-size: 14px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .hint-box.show { opacity: 1; }
+
   .result-score {
     font-size: 40px;
     color: var(--gold);
@@ -340,6 +367,7 @@
     <div class="silhouette-label" id="silhouetteLabel">누구일까요?</div>
   </div>
   <div class="choices" id="choicesWrap"></div>
+  <div class="hint-box" id="hintBox"></div>
 </div>
 
 <div id="screen-answered" class="screen hidden">
@@ -365,6 +393,7 @@
   let myNickname = "";
   let currentChoices = [];
   let countdownTimer = null;
+  let hintTimer = null;
   let hasAnswered = false;
 
   // --- festive background: bokeh circles + sparkles + falling snow ---
@@ -413,16 +442,17 @@
   (function buildLightGarland() {
     const garland = document.getElementById("lightGarland");
     if (!garland) return;
-    const colors = ["#e74c3c", "#f1c40f", "#2ecc71", "#3498db", "#e67e22"];
+    const colors = ["#f0d7a0", "#dfbe7e", "#fff3d6", "#e8c468"];
     const vw = window.innerWidth;
-    const count = Math.ceil(vw / 24);
+    const count = Math.ceil(vw / 28);
     for (let i = 0; i < count; i++) {
       const b = document.createElement("div");
       b.className = "light-bulb";
       const color = colors[i % colors.length];
       b.style.color = color;
       b.style.background = color;
-      b.style.animationDelay = (i % 5) * 0.2 + "s";
+      b.style.animationDelay = (i % 6) * 0.5 + "s";
+      b.style.animationDuration = (2.6 + Math.random() * 1.4) + "s";
       garland.appendChild(b);
     }
   })();
@@ -473,6 +503,14 @@
       btn.addEventListener("click", () => submitAnswer(idx, btn));
       wrap.appendChild(btn);
     });
+
+    const hintBox = document.getElementById("hintBox");
+    hintBox.textContent = q.hint ? `💡 ${q.hint}` : "";
+    hintBox.classList.remove("show");
+    clearTimeout(hintTimer);
+    if (q.hint) {
+      hintTimer = setTimeout(() => hintBox.classList.add("show"), revealDurationSec * 1000);
+    }
 
     let remaining = q.timeLimitSec;
     document.getElementById("qTimer").textContent = `남은 시간: ${remaining}초`;
